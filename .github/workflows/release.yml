@@ -3,55 +3,31 @@ name: 'C++ CI'
 on:
   push:
     branches:
-      - main
-      - master
-      - feature/github_actions
-      - lab1
+      - lab3
+
 jobs:
   build:
-    runs-on: ${{ matrix.os }}
-    permissions: write-all
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
 
+    runs-on: ${{ matrix.os }}
+
     steps:
-      - uses: actions/checkout@v3
-        with:
-          submodules: true
+      - uses: actions/checkout@v4
 
       - name: Configure CMake
-        run: cmake . -DPATCH_VERSION=${{ github.run_number }}
+        run: cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
 
       - name: Build
-        run: cmake --build . --config Release
+        run: cmake --build build --config Release --parallel
 
-      - name: Test
-        run: ctest -C Release --output-on-failure
-
-      - name: Package (Linux only)
+      - name: Run (Linux)
         if: runner.os == 'Linux'
-        run: cmake --build . --target package
+        run: ./build/lab3T3
 
-      - name: Create Release
-        if: runner.os == 'Linux'
-        id: create_release
-        uses: actions/create-release@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tag_name: ${{ github.run_number }}
-          release_name: Release ${{ github.run_number }}
-          draft: false
-          prerelease: false
-
-      - name: Upload Release Asset
-        if: runner.os == 'Linux'
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./helloworld-0.0.${{ github.run_number }}-Linux.deb
-          asset_name: helloworld-0.0.${{ github.run_number }}-Linux.deb
-          asset_content_type: application/vnd.debian.binary-package
+      - name: Run (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: build\Release\lab3T3.exe
