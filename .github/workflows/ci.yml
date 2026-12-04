@@ -1,9 +1,8 @@
-name: 'CPP CI'
+name: 'C++ CI'
 
 on:
   push:
     branches:
-      - main
       - lab3
 
 jobs:
@@ -18,21 +17,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Cache CMake
-        uses: actions/cache@v4
-        with:
-          path: build
-          key: ${{ runner.os }}-cmake-${{ hashFiles('CMakeLists.txt') }}
-          restore-keys: ${{ runner.os }}-cmake-
+      - name: Configure CMake
+        run: cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
 
       - name: Build
         run: cmake --build build --config Release --parallel
 
       - name: Run (Linux)
         if: runner.os == 'Linux'
-        run: |
-          chmod +x ./build/lab3T3
-          ./build/lab3T3
+        run: ./build/lab3T3
 
       - name: Run (Windows)
         if: runner.os == 'Windows'
