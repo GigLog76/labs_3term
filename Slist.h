@@ -33,6 +33,13 @@ public:
         return current->value;
     }
 
+    const T& operator[](std::size_t index) const {
+        const Node* current = head_;
+        for (std::size_t i = 0; i < index; ++i)
+            current = current->next;
+        return current->value;
+    }
+
     Slist(const Slist& other) {
         Node* current = other.head_;
         while (current) {
